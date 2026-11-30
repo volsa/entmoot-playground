@@ -1,3 +1,5 @@
+// header one
+// header two
 export function f1(x: number): number { return x + 1; }
 export function f2(x: number): number { return x + 2; }
 export function f3(x: number): number { return x + 3; }
@@ -7,7 +9,7 @@ export function f6(x: number): number { return x + 6; }
 export function f7(x: number): number { return x + 7; }
 export function f8(x: number): number { return x + 8; }
 export function f9(x: number): number { return x + 9; }
-export function f10(x: number): number { return x * 10; } // changed
+export function f10(x: number): number { return x * 100; } // changed again
 export function f11(x: number): number { return x * 11; } // changed
 export function f12(x: number): number { return x + 12; }
 export function f13(x: number): number { return x + 13; }
