@@ -1,0 +1,67 @@
+# Probes what the workflow token may do on a pull request, once with pull-requests: write only and once
+# with contents: write added. Results are posted as a pull request comment.
+name: Token test
+on:
+    pull_request:
+        types: [synchronize]
+permissions: {}
+jobs:
+    pr-write-only:
+        runs-on: ubuntu-latest
+        permissions:
+            pull-requests: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+            R: repos/${{ github.repository }}
+            PR: ${{ github.event.pull_request.number }}
+            HEAD: ${{ github.event.pull_request.head.sha }}
+            OWNER: ${{ github.repository_owner }}
+            NAME: ${{ github.event.repository.name }}
+            pr-write-only: pr-write-only
+            THREAD: PRRT_kwDOWBjaoM69lDlA
+        steps:
+            - run: |
+                  out=result.txt
+                  t() { echo "## $1" >> $out; shift; "$@" >> $out 2>&1 || echo "(exit $?)" >> $out; echo >> $out; }
+                  echo "# $pr-write-only" > $out
+                  jq -n --arg c "$HEAD" --arg j "$pr-write-only" '{commit_id:$c,event:"COMMENT",body:"",comments:[{path:"src/new.ts",line:3,side:"RIGHT",body:("L1 posted with the workflow token, "+$j)}]}' > req.json
+                  t "post review" gh api $R/pulls/$PR/reviews --input req.json --jq '"review \(.id) by \(.user.login) type=\(.user.type)"'
+                  t "reply to a comment of another author" gh api $R/pulls/$PR/comments/4741186145/replies -f body="L2 reply with the workflow token, $pr-write-only" --jq '"\(.id) by \(.user.login)"'
+                  t "edit a comment of another author" gh api -X PATCH $R/pulls/comments/4741186136 -f body="edited by workflow token" --jq '.id'
+                  own=$(gh api "$R/pulls/$PR/comments?per_page=100" --jq '[.[] | select(.user.type=="Bot")][0].id')
+                  t "edit own comment ($own)" gh api -X PATCH $R/pulls/comments/$own -f body="L1 edited by its author, $pr-write-only" --jq '.id'
+                  t "resolve thread" gh api graphql -f query="mutation { resolveReviewThread(input:{threadId:\"$THREAD\"}) { thread { isResolved } } }"
+                  t "list threads" gh api graphql -f query="query { repository(owner:\"$OWNER\", name:\"$NAME\") { pullRequest(number:$PR) { reviewThreads(first:50) { totalCount } } } }"
+                  t "add reaction to a comment" gh api $R/pulls/comments/4741186145/reactions -f content=eyes --jq '.content'
+                  jq -n --rawfile b $out '{body:("```\n"+$b+"\n```")}' > comment.json
+                  gh api $R/issues/$PR/comments --input comment.json --jq '.html_url'
+    pr-and-contents-write:
+        runs-on: ubuntu-latest
+        permissions:
+            pull-requests: write
+            contents: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+            R: repos/${{ github.repository }}
+            PR: ${{ github.event.pull_request.number }}
+            HEAD: ${{ github.event.pull_request.head.sha }}
+            OWNER: ${{ github.repository_owner }}
+            NAME: ${{ github.event.repository.name }}
+            pr-and-contents-write: pr-and-contents-write
+            THREAD: PRRT_kwDOWBjaoM69lFSk
+        steps:
+            - run: |
+                  out=result.txt
+                  t() { echo "## $1" >> $out; shift; "$@" >> $out 2>&1 || echo "(exit $?)" >> $out; echo >> $out; }
+                  echo "# $pr-and-contents-write" > $out
+                  jq -n --arg c "$HEAD" --arg j "$pr-and-contents-write" '{commit_id:$c,event:"COMMENT",body:"",comments:[{path:"src/new.ts",line:3,side:"RIGHT",body:("L1 posted with the workflow token, "+$j)}]}' > req.json
+                  t "post review" gh api $R/pulls/$PR/reviews --input req.json --jq '"review \(.id) by \(.user.login) type=\(.user.type)"'
+                  t "reply to a comment of another author" gh api $R/pulls/$PR/comments/4741186145/replies -f body="L2 reply with the workflow token, $pr-and-contents-write" --jq '"\(.id) by \(.user.login)"'
+                  t "edit a comment of another author" gh api -X PATCH $R/pulls/comments/4741186136 -f body="edited by workflow token" --jq '.id'
+                  own=$(gh api "$R/pulls/$PR/comments?per_page=100" --jq '[.[] | select(.user.type=="Bot")][0].id')
+                  t "edit own comment ($own)" gh api -X PATCH $R/pulls/comments/$own -f body="L1 edited by its author, $pr-and-contents-write" --jq '.id'
+                  t "resolve thread" gh api graphql -f query="mutation { resolveReviewThread(input:{threadId:\"$THREAD\"}) { thread { isResolved } } }"
+                  t "list threads" gh api graphql -f query="query { repository(owner:\"$OWNER\", name:\"$NAME\") { pullRequest(number:$PR) { reviewThreads(first:50) { totalCount } } } }"
+                  t "add reaction to a comment" gh api $R/pulls/comments/4741186145/reactions -f content=eyes --jq '.content'
+                  jq -n --rawfile b $out '{body:("```\n"+$b+"\n```")}' > comment.json
+                  gh api $R/issues/$PR/comments --input comment.json --jq '.html_url'
