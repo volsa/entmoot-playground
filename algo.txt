@@ -8,34 +8,39 @@
     call_2();
     call_1();
     return x;
-    call_5();
-    call_1();
+    call_2();
+    call_3();
+    call_2();
+    call_4();
+}
     return x;
     call_2();
+    call_0();
     call_2();
     call_2();
     call_2();
     call_5();
     call_4();
+    call_1();
+    return x;
+    call_5();
     call_1();
     return x;
 function f() {
     call_4();
     call_2();
     call_3();
+    call_4();
+
+    call_0();
+}
+function f() {
     call_2();
     return x;
     call_0();
     call_5();
 function f() {
     return x;
-    call_3();
-    call_2();
-    call_4();
-}
-    return x;
-    call_2();
-    call_0();
     call_3();
     call_4();
     call_1();
@@ -51,10 +56,5 @@ function f() {
 }
     call_5();
     call_2();
-    call_4();
-
-    call_0();
-}
-function f() {
     call_0();
     call_0();
