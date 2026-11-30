@@ -1,0 +1,80 @@
+    call_4();
+    call_1();
+    call_5();
+}
+    call_1();
+    return x;
+    call_3();
+}
+    call_5();
+    call_4();
+}
+    call_1();
+    call_0();
+
+    call_3();
+    call_5();
+    return x;
+
+    call_3();
+    call_5();
+    call_5();
+
+    call_0();
+}
+    call_3();
+}
+    call_0();
+}
+    call_0();
+
+    call_1();
+    call_0();
+    call_4();
+    call_3();
+    call_1();
+function f() {
+    call_5();
+    call_5();
+    call_4();
+    call_5();
+function f() {
+    call_0();
+    call_4();
+    call_5();
+    call_4();
+    call_4();
+    call_0();
+function f() {
+    call_1();
+    call_0();
+    call_3();
+    call_1();
+
+
+}
+    call_4();
+}
+
+    call_2();
+
+    call_2();
+    call_0();
+    call_4();
+    call_2();
+function f() {
+    call_3();
+    call_5();
+    call_5();
+
+    call_5();
+function f() {
+    call_1();
+    return x;
+    call_3();
+}
+    call_2();
+    call_3();
+}
+    call_1();
+    call_0();
