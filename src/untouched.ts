@@ -1,0 +1,10 @@
+export const u1 = 1;
+export const u2 = 2;
+export const u3 = 3;
+export const u4 = 4;
+export const u5 = 5;
+export const u6 = 6;
+export const u7 = 7;
+export const u8 = 8;
+export const u9 = 9;
+export const u10 = 10;
